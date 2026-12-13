@@ -1,0 +1,49 @@
+diff --git a/highspy/highs_bindings.cpp b/highspy/highs_bindings.cpp
+--- a/highspy/highs_bindings.cpp
++++ b/highspy/highs_bindings.cpp
+@@ -14,15 +14,6 @@
+ namespace py = pybind11;
+ using namespace pybind11::literals;
+ 
+-namespace {
+-std::string get_parent_directory(const std::string& path) {
+-  const std::string::size_type pos = path.find_last_of("/\\");
+-  if (pos == std::string::npos) return "";
+-  if (pos == 0) return path.substr(0, 1);
+-  return path.substr(0, pos);
+-}
+-}  // namespace
+-
+ // arrays are assumed to be contiguous c-style arrays of correct type
+ // * c_style forces the array to be stored in C-style contiguous order
+ // * forcecast converts the array to the correct type if needed
+@@ -981,22 +972,14 @@ HighsStatus highs_setcbSparseSolution(HighsCallbackInput* cb,
+     return HighsStatus::kError;
+ }
+ 
+-std::string highs_locatePythonPackage(const std::string module_name) {
+-  py::gil_scoped_acquire gil;
+-
+-  py::object find_spec =
+-      py::module_::import("importlib.util").attr("find_spec")(module_name);
+-
+-  if (find_spec.is_none()) {
+-    return "";
+-  }
+-
+-  const std::string origin = py::str(find_spec.attr("origin"));
+-  return get_parent_directory(origin);
+-}
+-
+ PYBIND11_MODULE(_core, m, py::mod_gil_not_used()) {
+-  HighsExtras::initialize(highs_locatePythonPackage("highspy_extras"), false);
++  // Do not load highspy-extras. Extras must match the vendored HiGHS
++  // version and ABI, and loading them would be an untested optional
++  // dependency. Leave HiPO to the highspy package. An empty path with
++  // search disabled consumes the one-time loader, so later checks
++  // cannot dlopen libhighs_extras. linprog and milp stay on the
++  // built-in solvers (IPX for ipm).
++  HighsExtras::initialize("", false);
+ 
+   // static function to get the load status of the extras library
+   m.def("getExtrasLoadStatus", &HighsExternalApi::getLoadStatus);

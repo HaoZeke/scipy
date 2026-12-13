@@ -20,8 +20,11 @@ pushd $ROOT_DIR/.tmp
 git checkout $COMMIT_HASH
 popd
 # Keep Catch's include directory confined to upstream tests, so SciPy can
-# omit Catch entirely. This is the only change to the upstream files.
+# omit Catch entirely. Do not load highspy-extras from the bindings:
+# extras must match this vendored HiGHS version and ABI, and loading
+# them would be an untested optional dependency.
 git -C "$ROOT_DIR/.tmp" apply "$PWD/tools/vendoring/patches/highs-catch-test-only.patch"
+git -C "$ROOT_DIR/.tmp" apply "$PWD/tools/vendoring/patches/highs-no-python-extras.patch"
 # vendor only what is needed for the Meson build, plus licenses
 mv -v $ROOT_DIR/.tmp/LICENSE.txt $ROOT_DIR/
 mv -v $ROOT_DIR/.tmp/README.md $ROOT_DIR/
