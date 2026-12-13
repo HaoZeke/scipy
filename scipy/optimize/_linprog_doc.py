@@ -739,6 +739,18 @@ def _linprog_highs_ipm_doc(c, A_ub=None, b_ub=None, A_eq=None, b_eq=None,
     :ref:`'revised simplex' <optimize.linprog-revised_simplex>`, and
     :ref:`'simplex' <optimize.linprog-simplex>` (legacy).
 
+    Installing ``highspy-extras`` (``pip install highspy-extras``) makes
+    HiGHS load it at runtime and use the HiPO interior-point solver for
+    :ref:`'highs-ipm' <optimize.linprog-highs-ipm>` instead of IPX. With
+    ``disp=True``, HiPO prints ``Running HiPO``. A solve that stays on
+    IPX prints ``IPX version 1.0`` and does not print ``Running HiPO``.
+    Crossover after HiPO can still print ``Running crossover with IPX``
+    and ``IPX version 1.0``. ``highspy-extras`` must be built with a C++
+    compiler and ABI compatible with this SciPy build: the extras entry
+    point passes a C++ object, and HiGHS accepts the library only when
+    its HiGHS version matches. If the library does not load, IPX is
+    used. Solutions from HiPO can differ from solutions from IPX.
+
     The result fields `ineqlin`, `eqlin`, `lower`, and `upper` all contain
     `marginals`, or partial derivatives of the objective function with respect
     to the right-hand side of each constraint. These partial derivatives are
