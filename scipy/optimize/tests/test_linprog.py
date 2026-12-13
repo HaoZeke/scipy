@@ -2344,6 +2344,26 @@ class TestLinprogHiGHSIPM(LinprogHiGHSTests):
     options: dict[str, Any] = {}
 
 
+def test_highs_ipm_ignores_highspy_extras(capsys):
+    # highspy-extras must not switch the vendored HiGHS IPM from IPX to HiPO.
+    pytest.importorskip("highspy_extras")
+    c = np.array([-1.0, -2.0])
+    A_ub = np.array([[1.0, 1.0], [-1.0, 2.0]])
+    b_ub = np.array([4.0, 2.0])
+    res = linprog(
+        c,
+        A_ub=A_ub,
+        b_ub=b_ub,
+        method="highs-ipm",
+        options={"disp": True, "presolve": False},
+    )
+    captured = capsys.readouterr()
+    _assert_success(res, desired_fun=-6.0, desired_x=np.array([2.0, 2.0]))
+    log = captured.out + captured.err
+    assert "Running HiPO" not in log
+    assert "IPX version 1.0" in log
+
+
 ###################################
 # HiGHS-MIP Option-Specific Tests #
 ###################################
