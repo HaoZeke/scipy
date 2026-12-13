@@ -2344,8 +2344,9 @@ class TestLinprogHiGHSIPM(LinprogHiGHSTests):
     options: dict[str, Any] = {}
 
 
-def test_highs_ipm_ignores_highspy_extras(capsys):
+def test_highs_ipm_ignores_highspy_extras(capfd):
     # highspy-extras must not switch the vendored HiGHS IPM from IPX to HiPO.
+    # HiGHS logs with fprintf, so capture the stdout file descriptor.
     pytest.importorskip("highspy_extras")
     c = np.array([-1.0, -2.0])
     A_ub = np.array([[1.0, 1.0], [-1.0, 2.0]])
@@ -2357,7 +2358,7 @@ def test_highs_ipm_ignores_highspy_extras(capsys):
         method="highs-ipm",
         options={"disp": True, "presolve": False},
     )
-    captured = capsys.readouterr()
+    captured = capfd.readouterr()
     _assert_success(res, desired_fun=-6.0, desired_x=np.array([2.0, 2.0]))
     log = captured.out + captured.err
     assert "Running HiPO" not in log
